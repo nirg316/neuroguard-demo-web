@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>NeuroGuard finger demo</title>
-<meta name="claude:search" content="A short phone demo of the NeuroGuard app, in Hebrew and English. The person holds a finger on a violet circle while the phone vibrates less and less, or the circle shakes less and less where the browser cannot vibrate, and lifts it when nothing is noticed any more. Two calibration rounds and one test give a made-up threshold in dB on a scale. Interactive product demo.">
+<meta name="claude:search" content="A short phone demo of the NeuroGuard app, in Hebrew and English. The person holds a finger on a violet circle while the phone vibrates less and less, or hums and shakes the circle less and less on an iPhone, and lifts it when nothing is noticed any more. Two calibration rounds and one test give a made-up threshold in dB on a scale. Interactive product demo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap">
 <style>
@@ -38,7 +38,7 @@ button.plain{background:none;color:var(--violet);min-height:44px;font-size:16px}
 #pad.lit{background:var(--violet)}
 #pad i{position:absolute;inset:-16px;border:3px solid var(--violet);border-radius:50%;opacity:0;pointer-events:none}
 #pad i+i{inset:-32px;border-width:2px}
-#tick{position:fixed;left:-99px;top:0}
+#loud{font-weight:600;color:var(--pink)}
 #mid>p:first-child{margin-top:auto}
 #msg{min-height:48px;color:var(--alert);font-weight:600;font-size:16px}
 .big{font-size:clamp(76px,25vw,112px);line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--violet)}
@@ -61,6 +61,7 @@ button.plain{background:none;color:var(--violet);min-height:44px;font-size:16px}
 <h1 data-t="hello">כמה חלש הרטט שהאצבע מרגישה?</h1>
 <svg class="hand" viewBox="0 0 260 270" aria-hidden="true"><g fill="var(--tile)" stroke="var(--violet)" stroke-width="4" stroke-linejoin="round"><path d="M66 262C52 226 40 196 24 170c-10-17 12-30 25-15l25 32"/><rect x="172" y="66" width="34" height="126" rx="17"/><rect x="138" y="36" width="35" height="150" rx="17.5"/><rect x="103" y="24" width="36" height="160" rx="18"/><path d="M66 262V178q0-20 20-20h100q20 0 20 20v34q0 30-18 50z"/></g><rect x="67" y="42" width="37" height="140" rx="18.5" fill="var(--violet)"/><circle cx="85.5" cy="62" r="9" fill="var(--pink)"/><g fill="none" stroke="var(--pink)" stroke-width="4" stroke-linecap="round"><path d="M62 37a34 34 0 0 1 47 0"/><path d="M50 22a52 52 0 0 1 71 0"/></g></svg>
 <p data-t="idea">קודם מכיילים את האצבע המורה של יד ימין, ואז בודקים אותה שוב ומשווים.</p>
+<p id="loud" hidden></p>
 <div class="end"><button id="go" type="button" data-t="start">מתחילים בכיול</button></div>
 </section>
 
@@ -88,27 +89,40 @@ button.plain{background:none;color:var(--violet);min-height:44px;font-size:16px}
 <div class="end"><button id="again" type="button" data-t="again">לבדיקה נוספת</button><button class="plain" id="over" type="button" data-t="over">להתחיל מההתחלה</button></div>
 </section>
 </main>
-<label id="tick" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 <script>
 {
 const $=i=>document.getElementById(i);
 const he={};document.querySelectorAll('[data-t]').forEach(e=>he[e.dataset.t]=e.textContent);
-Object.assign(he,{lang:'English',cal:n=>`כיול, סבב ${n} מתוך 2`,test:'בדיקה, סבב אחד',rest:'הניחו את האצבע המורה של יד ימין על העיגול',soon:'השאירו את האצבע. זה עומד להתחיל',lift:'הרימו ברגע שלא רואים יותר רעידה',feel:'הרימו ברגע שלא מרגישים יותר רטט',gone:'הרימו ברגע שהרטט נעלם',see:'לא מרגישים רטט? להראות רעידה על המסך',hand:'לחזור לרטט של הטלפון',noteReal:'הדגמה: הרטט מקורב והמספרים מדומים, זו לא בדיקה רפואית',pad:'מקום לאצבע. לגעת ולהחזיק',early:'האצבע הורמה מוקדם מדי. נסו שוב.',late:'הרטט כבר נגמר. נסו שוב והרימו קודם.',lost:'המגע נקטע. נסו שוב.',base:'בסיס',now:'עכשיו',limit:'גבול',same:'כמו הבסיס שלכם.',diff:(d,up)=>`\u2066${d} dB\u2069 ${up?'מעל הבסיס':'מתחת לבסיס'} שלכם.`});
-const en={lang:'עברית',note:'Demo: the vibration and the numbers are simulated. Not a medical test',hello:'How weak a vibration can your finger feel?',idea:'First you calibrate the index finger of your right hand. Then you test it again and compare.',start:'Start calibration',baseIs:'The finger is calibrated. Its baseline:',baseMore:'This is the strength where you stopped noticing the vibration, the mean of two rounds. In the app, a calibration takes four rounds.',toTest:'Test this finger',today:'Threshold of the right index finger:',rule:'A higher number means a less sensitive finger. One test does not decide: the app alerts only when the trend is 9 dB or more above the baseline for several test days in a row.',again:'Test again',over:'Start over',cal:n=>`Calibration, round ${n} of 2`,test:'Test, one round',rest:'Rest your right index finger on the circle',soon:'Keep your finger down. It is about to start',lift:'Lift as soon as you no longer see it shake',feel:'Lift as soon as you no longer feel the vibration',gone:'Lift as soon as the vibration is gone',see:'No vibration? Show it on the screen',hand:'Back to the vibration of the phone',noteReal:'Demo: the vibration is approximate and the numbers are simulated. Not a medical test',pad:'Place for your finger. Touch and hold',early:'Lifted too early. Please try again.',late:'The vibration had already ended. Try again and lift sooner.',lost:'The touch was lost. Please try again.',base:'Baseline',now:'Now',limit:'Limit',same:'The same as your baseline.',diff:(d,up)=>`${d} dB ${up?'above':'below'} your baseline.`};
+Object.assign(he,{lang:'English',cal:n=>`כיול, סבב ${n} מתוך 2`,test:'בדיקה, סבב אחד',rest:'הניחו את האצבע המורה של יד ימין על העיגול',soon:'השאירו את האצבע. זה עומד להתחיל',lift:'הרימו ברגע שלא רואים יותר רעידה',feel:'הרימו ברגע שלא מרגישים יותר רטט',loud:'באייפון הרטט מגיע מהרמקול. הגבירו את עוצמת הקול עד הסוף. יישמע זמזום.',see:'לא מרגישים רטט? להראות רעידה על המסך',hand:'לחזור לרטט של הטלפון',noteReal:'הדגמה: הרטט מקורב והמספרים מדומים, זו לא בדיקה רפואית',pad:'מקום לאצבע. לגעת ולהחזיק',early:'האצבע הורמה מוקדם מדי. נסו שוב.',late:'הרטט כבר נגמר. נסו שוב והרימו קודם.',lost:'המגע נקטע. נסו שוב.',base:'בסיס',now:'עכשיו',limit:'גבול',same:'כמו הבסיס שלכם.',diff:(d,up)=>`\u2066${d} dB\u2069 ${up?'מעל הבסיס':'מתחת לבסיס'} שלכם.`});
+const en={lang:'עברית',note:'Demo: the vibration and the numbers are simulated. Not a medical test',hello:'How weak a vibration can your finger feel?',idea:'First you calibrate the index finger of your right hand. Then you test it again and compare.',start:'Start calibration',baseIs:'The finger is calibrated. Its baseline:',baseMore:'This is the strength where you stopped noticing the vibration, the mean of two rounds. In the app, a calibration takes four rounds.',toTest:'Test this finger',today:'Threshold of the right index finger:',rule:'A higher number means a less sensitive finger. One test does not decide: the app alerts only when the trend is 9 dB or more above the baseline for several test days in a row.',again:'Test again',over:'Start over',cal:n=>`Calibration, round ${n} of 2`,test:'Test, one round',rest:'Rest your right index finger on the circle',soon:'Keep your finger down. It is about to start',lift:'Lift as soon as you no longer see it shake',feel:'Lift as soon as you no longer feel the vibration',loud:'On an iPhone the vibration comes from the speaker. Turn the volume all the way up. You will hear a hum.',see:'No vibration? Show it on the screen',hand:'Back to the vibration of the phone',noteReal:'Demo: the vibration is approximate and the numbers are simulated. Not a medical test',pad:'Place for your finger. Touch and hold',early:'Lifted too early. Please try again.',late:'The vibration had already ended. Try again and lift sooner.',lost:'The touch was lost. Please try again.',base:'Baseline',now:'Now',limit:'Limit',same:'The same as your baseline.',diff:(d,up)=>`${d} dB ${up?'above':'below'} your baseline.`};
 
 // The fade of the app, from 100% to 1% of the motor, in even steps of dB. Faster here.
 const FADE=11000,REACT=500,FULL=123;
 const levelAt=ms=>10**(-2*Math.min(1,Math.max(0,ms/FADE)));
 const dbOf=l=>FULL+20*Math.log10(l);
 // A browser can only switch the motor on and off, so shorter and shorter pulses stand in
-// for a weaker vibration. Safari on an iPhone can't even do that, but its switches
-// tick when they change: closer ticks stand in for a stronger vibration. The circle shakes too,
-// because a later iOS may stop the ticks.
+// for a weaker vibration. Safari on an iPhone can't even do that, so there a low
+// tone from the speaker shakes the phone. The circle shakes too, for when the volume is low.
 const TICK=100,canBuzz='vibrate' in navigator&&navigator.maxTouchPoints>0;
 const pulseAt=ms=>Math.round(60**(1-ms/FADE));
-const canTick=!canBuzz&&navigator.maxTouchPoints>0&&'switch' in HTMLInputElement.prototype;
-const TICKS=8000,gapAt=ms=>16*25**(ms/TICKS);
-let buzz=canBuzz,beat=0,ticked=0;
+const canHum=!canBuzz&&navigator.maxTouchPoints>0,TONE=250;
+let buzz=canBuzz,beat=0,audio=null,tone=null;
+function wake(){ // only a tap may turn the sound on
+  if(!canHum)return;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'; // also in silent mode
+    audio??=new(window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{})}catch{}
+}
+function sing(){
+  if(!audio)return;
+  const o=audio.createOscillator(),g=audio.createGain(),at=audio.currentTime;
+  o.frequency.value=TONE;g.gain.setValueAtTime(1,at);g.gain.exponentialRampToValueAtTime(.01,at+FADE/1000);
+  o.connect(g).connect(audio.destination);o.start();o.stop(at+FADE/1000);tone={o,g};
+}
+function hush(){
+  if(!tone)return;
+  const {o,g}=tone,at=audio.currentTime;tone=null;
+  g.gain.cancelScheduledValues(at);g.gain.setTargetAtTime(0,at,.01);try{o.stop(at+.08)}catch{}
+}
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 let t=he,view='intro',got=[],phase='rest',msg='',base=0,result=0,began=0,wait=0,frame=0,finger=null;
 const pad=$('pad'),rings=pad.querySelectorAll('i');
@@ -121,8 +135,9 @@ function draw(){
   const testing=got.length>1;
   $('steps').querySelectorAll('i').forEach((e,i)=>e.classList.toggle('on',i<got.length));
   $('where').textContent=testing?t.test:t.cal(got.length+1);
-  $('say').firstElementChild.textContent=t[phase==='lift'?(buzz?'feel':canTick?'gone':'lift'):phase];
-  document.querySelector('.note').textContent=buzz||canTick?t.noteReal:t.note;
+  $('say').firstElementChild.textContent=t[phase==='lift'?(buzz||canHum?'feel':'lift'):phase];
+  document.querySelector('.note').textContent=buzz||canHum?t.noteReal:t.note;
+  $('loud').hidden=!canHum;$('loud').textContent=t.loud;
   $('how').hidden=!canBuzz||phase!=='rest';$('how').textContent=buzz?t.see:t.hand;$('msg').textContent=msg?t[msg]:'';
   pad.setAttribute('aria-label',t.pad);pad.classList.toggle('lit',phase==='lift');
   $('base').textContent=Math.round(base)+' dB';$('now').textContent=Math.round(result)+' dB';
@@ -138,7 +153,7 @@ function draw(){
     add('span','down',x(b+9),t.limit+' +9');
   }
 }
-function still(){clearTimeout(wait);clearInterval(beat);if(canBuzz)navigator.vibrate(0);cancelAnimationFrame(frame);pad.style.transform='';rings.forEach(r=>r.style.opacity=0)}
+function still(){clearTimeout(wait);clearInterval(beat);hush();if(canBuzz)navigator.vibrate(0);cancelAnimationFrame(frame);pad.style.transform='';rings.forEach(r=>r.style.opacity=0)}
 function rest(why){still();finger=null;phase='rest';msg=why||'';draw()}
 function hum(){
   const ms=performance.now()-began;
@@ -148,7 +163,6 @@ function hum(){
 function shake(){
   const ms=performance.now()-began;
   const l=ms>FADE?0:levelAt(ms);
-  if(canTick&&ms<TICKS&&ms-ticked>=gapAt(ms)-4){ticked=ms;$('tick').click()}
   if(!calm.matches){const a=Math.random()*6.283,r=15*l;pad.style.transform=`translate(${r*Math.cos(a)}px,${r*Math.sin(a)}px)`}
   rings[0].style.opacity=l;rings[1].style.opacity=l*.7;
   frame=requestAnimationFrame(shake);
@@ -156,7 +170,7 @@ function shake(){
 function down(id){
   if(finger!==null||view!=='play')return;
   finger=id;phase='soon';msg='';draw();
-  wait=setTimeout(()=>{began=performance.now();phase='lift';ticked=-99;draw();wait=setTimeout(()=>rest('late'),FADE+1500);if(buzz){hum();beat=setInterval(hum,TICK)}else shake()},700+Math.random()*700);
+  wait=setTimeout(()=>{began=performance.now();phase='lift';draw();wait=setTimeout(()=>rest('late'),FADE+1500);if(buzz){hum();beat=setInterval(hum,TICK)}else{sing();shake()}},700+Math.random()*700);
 }
 function up(id){
   if(finger===null||id!==finger)return;
@@ -176,9 +190,9 @@ pad.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 pad.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();down('key')}});
 pad.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();up('key')}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&finger!==null)rest('lost')});
-$('go').onclick=()=>{got=[];view='play';rest()};
-$('toTest').onclick=()=>{view='play';rest()};
-$('again').onclick=()=>{got.length=2;view='play';rest()};
+$('go').onclick=()=>{wake();got=[];view='play';rest()};
+$('toTest').onclick=()=>{wake();view='play';rest()};
+$('again').onclick=()=>{wake();got.length=2;view='play';rest()};
 $('over').onclick=()=>{got=[];view='intro';rest()};
 $('how').onclick=()=>{buzz=!buzz;rest()};
 $('lang').onclick=()=>{t=t===he?en:he;draw()};
